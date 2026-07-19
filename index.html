@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cachivaches Mi Lujo - Catálogo Oficial</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --neon-azul: #00d2ff;
+            --neon-fucsia: #ff007f;
+            --neon-morado: #9d4edd;
+            --neon-verde: #25d366;
+            --neon-amarillo: #ffd166;
+
+            --bg-gradient: linear-gradient(-45deg, #fff0f6, #ffdeeb, #f3e8ff, #e0f2fe, #e0e7ff);
+            --bg-tarjeta: rgba(255, 255, 255, 0.82);
+            --borde-tarjeta: rgba(157, 78, 221, 0.2);
+            --texto-principal: #111827;
+            --texto-secundario: #374151;
+            --navbar-bg: rgba(255, 255, 255, 0.85);
+            --box-impresion: #ffffff;
+            --dropdown-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(-45deg, #0f0c20, #150a21, #050b14, #0a0518);
+            --bg-tarjeta: rgba(20, 16, 38, 0.75);
+            --borde-tarjeta: rgba(0, 212, 255, 0.3);
+            --texto-principal: #ffffff;
+            --texto-secundario: #cbd5e1;
+            --navbar-bg: rgba(10, 7, 24, 0.9);
+            --box-impresion: #130f26;
+            --dropdown-bg: rgba(20, 16, 38, 0.95);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            color: var(--texto-principal);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradienteAnimado 15s ease infinite;
+            background-attachment: fixed;
+        }
+
+        @keyframes gradienteAnimado {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .revelar {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .revelar.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* PRELOADER */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #0f0c20 0%, #150a21 100%);
+            z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.6s cubic-bezier(0.77, 0, 0.175, 1), visibility 0.6s;
+        }
+        .logo-carga {
+            width: 130px; height: 130px; border-radius: 50%; border: 3px solid var(--neon-amarillo);
+            box-shadow: 0 0 30px var(--neon-amarillo); margin-bottom: 25px;
+            animation: respirarCarga 2s ease-in-out infinite; object-fit: cover;
+        }
+        .texto-carga {
+            color: #ffffff; font-size: 1.3rem; font-weight: 700; letter-spacing: 2px;
+            text-transform: uppercase; text-shadow: 0 0 10px var(--neon-fucsia);
+            animation: pulseTexto 1.5s ease-in-out infinite alternate;
+        }
+        @keyframes respirarCarga {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px var(--neon-amarillo)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 35px var(--neon-fucsia)); border-color: var(--neon-fucsia); }
+        }
+        @keyframes pulseTexto {
+            0% { opacity: 0.5; transform: scale(0.98); }
+            100% { opacity: 1; transform: scale(1.02); }
+        }
+
+        /* CURSOR MAGICO */
+        .magic-cursor {
+            width: 10px; height: 10px; background: var(--neon-fucsia); border-radius: 50%;
+            position: fixed; pointer-events: none; z-index: 10000; transform: translate(-50%, -50%);
+            box-shadow: 0 0 12px var(--neon-fucsia), 0 0 20px var(--neon-morado);
+            transition: width 0.1s, height 0.1s; display: none;
+        }
+        .sparkle-particle {
+            position: fixed; pointer-events: none; z-index: 9999;
+            font-size: 14px; animation: desvanecerParticula 0.8s forwards ease-out;
+        }
+        @keyframes desvanecerParticula {
+            0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) translateY(25px) scale(0) rotate(180deg); opacity: 0; }
+        }
+
+        .contenedor-globos { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
+        .globo { position: absolute; bottom: -150px; width: 50px; height: 65px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; opacity: 0.4; animation: flotarGlobo 12s linear infinite; }
+        @keyframes flotarGlobo { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateX(20px) rotate(5deg); } 100% { transform: translateY(-120vh) translateX(-20px) rotate(-5deg); } }
+
+        /* FLOTANTES */
+        .contenedor-flotante { position: fixed; bottom: 25px; right: 25px; display: flex; flex-direction: column; gap: 15px; z-index: 2000; }
+        .theme-toggle, .btn-sorpresa { width: 55px; height: 55px; border-radius: 50%; background: #000000; color: #ffffff; border: 2px solid var(--neon-amarillo); box-shadow: 0 0 15px var(--neon-amarillo); font-size: 1.5rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+        .btn-sorpresa { background: var(--neon-fucsia); border-color: #ffffff; box-shadow: 0 0 15px var(--neon-fucsia); font-size: 1.3rem; animation: pulsarSorpresa 2s infinite alternate; }
+        .theme-toggle:hover, .btn-sorpresa:hover { transform: scale(1.1); }
+        @keyframes pulsarSorpresa { 0% { transform: scale(1); } 100% { transform: scale(1.08); box-shadow: 0 0 25px var(--neon-morado); } }
+
+        /* ALERTA SORPRESA */
+        .caja-sorpresa-alerta { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); background: var(--box-impresion); border: 3px solid var(--neon-fucsia); box-shadow: 0 0 40px rgba(255, 0, 127, 0.4); padding: 30px; border-radius: 28px; z-index: 10001; max-width: 400px; width: 90%; text-align: center; opacity: 0; visibility: hidden; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .caja-sorpresa-alerta.activa { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+        .caja-sorpresa-alerta h4 { font-size: 1.5rem; color: var(--neon-fucsia); margin-bottom: 12px; font-weight: 800; }
+        .caja-sorpresa-alerta p { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; }
+        .caja-sorpresa-alerta button { background: #000; color: #fff; border: 2px solid var(--neon-azul); padding: 10px 24px; font-weight: 700; border-radius: 50px; cursor: pointer; }
+
+        /* NAVBAR (AJUSTADA AL TOPE 0) */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: var(--navbar-bg); backdrop-filter: blur(16px); position: fixed; top: 0; left: 0; right: 0; z-index: 1000; border-bottom: 1px solid rgba(255, 0, 127, 0.18); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); gap: 12px; flex-wrap: wrap; }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.25rem; color: var(--texto-principal); text-decoration: none; }
+        .nav-logo img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--neon-fucsia); object-fit: cover; }
+        .nav-links { display: flex; gap: 15px; list-style: none; align-items: center; }
+        .nav-links a { color: var(--texto-principal); text-decoration: none; font-weight: 700; padding: 8px 18px; border-radius: 50px; border: 2px solid transparent; cursor: pointer; }
+        .nav-links > li:hover > a { border-color: var(--neon-fucsia); box-shadow: 0 0 12px var(--neon-fucsia); }
+        .nav-acciones { display: flex; align-items: center; gap: 10px; }
+        .btn-buscador-movil { display: none; width: 45px; height: 45px; border-radius: 50%; border: 1px solid rgba(255, 0, 127, 0.2); background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.72)); color: var(--texto-principal); font-size: 1.05rem; cursor: pointer; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); }
+        .buscador-barra { width: min(100%, 760px); margin: 84px auto 0; padding: 0 20px 12px; position: relative; z-index: 900; }
+        .buscador-barra input { width: 100%; padding: 12px 20px; border-radius: 999px; border: 1px solid rgba(255, 0, 127, 0.18); background: rgba(255,255,255,0.86); color: var(--texto-principal); font-size: 1rem; box-shadow: 0 12px 28px rgba(255, 0, 127, 0.16); backdrop-filter: blur(10px); }
+        .buscador-barra input::placeholder { color: #6b7280; }
+        .buscador-barra input:focus { outline: none; border-color: var(--neon-azul); box-shadow: 0 0 0 4px rgba(0, 210, 255, 0.18), 0 12px 28px rgba(0, 210, 255, 0.16); }
+
+        .dropdown-menu { position: absolute; top: 100%; left: 50%; transform: translateX(-50%) translateY(15px); background: var(--dropdown-bg); border: 2px solid var(--neon-fucsia); box-shadow: 0 10px 25px rgba(255, 0, 127, 0.2); border-radius: 16px; list-style: none; width: 220px; padding: 10px 0; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .nav-links > li:hover .dropdown-menu { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(5px); }
+        .dropdown-menu li a { display: block; padding: 8px 20px; font-size: 0.95rem; text-align: left; border-radius: 0; }
+        .dropdown-menu li a:hover { color: var(--neon-fucsia); background: rgba(255, 0, 127, 0.05); }
+
+        /* BOTÓN DE MENÚ HAMBURGUESA */
+        .menu-hamburguesa {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            z-index: 1200;
+        }
+        .menu-hamburguesa span {
+            width: 100%;
+            height: 3px;
+            background-color: var(--texto-principal);
+            border-radius: 10px;
+            transform-origin: left center;
+            transition: all 0.3s ease;
+        }
+
+        /* MENÚ LATERAL MÓVIL */
+        .menu-movil-overlay {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 320px;
+            height: 100vh;
+            background: var(--dropdown-bg);
+            backdrop-filter: blur(15px);
+            border-left: 2px solid var(--neon-fucsia);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.2);
+            z-index: 1150;
+            padding: 100px 24px 40px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            transition: right 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .menu-movil-overlay.activo {
+            right: 0;
+        }
+        .menu-movil-overlay a {
+            color: var(--texto-principal);
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 10px 15px;
+            border-radius: 12px;
+            display: block;
+        }
+        .menu-movil-overlay a:hover {
+            background: rgba(255, 0, 127, 0.1);
+            color: var(--neon-fucsia);
+        }
+        
+        .opcion-productos-movil h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 10px 15px;
+            color: var(--texto-principal);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .sublista-movil {
+            max-height: 0;
+            overflow: hidden;
+            list-style: none;
+            padding-left: 20px;
+            transition: max-height 0.3s ease;
+        }
+        .opcion-productos-movil.abierto .sublista-movil {
+            max-height: 300px;
+        }
+        .sublista-movil li a {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--texto-secundario);
+        }
+
+        /* HERO (AJUSTADO EL ESPACIADO SUPERIOR) */
+        .hero { text-align: center; padding: 120px 20px 50px 20px; position: relative; z-index: 10; }
+        .hero-logo { max-width: 320px; width: min(88vw, 320px); height: auto; margin: 0 auto 14px auto; display: block; transform: translateY(-4px); border-radius: 28px; box-shadow: 0 0 35px rgba(255, 0, 127, 0.35); border: 3px solid #ffffff; animation: flotar 4s ease-in-out infinite; cursor: pointer; }
+        @keyframes flotar { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(-16px); } }
+
+
+        .hero h1 { font-size: 3.6rem; font-weight: 800; margin-bottom: 15px; background: linear-gradient(135deg, var(--neon-fucsia) 0%, var(--neon-morado) 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: parpadeoNeon 4s linear infinite; }
+        @keyframes parpadeoNeon { 0%, 92%, 100% { opacity: 1; filter: drop-shadow(0 0 3px var(--neon-fucsia)); } 93%, 95% { opacity: 0.85; filter: none; } 94% { opacity: 1; filter: drop-shadow(0 0 12px var(--neon-fucsia)); } 96% { opacity: 0.92; } }
+
+        .btn-whatsapp { display: inline-flex; align-items: center; gap: 12px; background: #000000; color: #ffffff; padding: 16px 38px; font-size: 1.15rem; font-weight: 700; text-decoration: none; border-radius: 50px; border: 2px solid var(--neon-verde); box-shadow: 0 0 15px var(--neon-verde); text-align: center; justify-content: center; }
+        .btn-whatsapp:hover { background: var(--neon-verde); color: #000000; transform: translateY(-3px); }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 10; }
+        .section-title { text-align: center; font-size: 2.5rem; font-weight: 800; margin-bottom: 50px; background: linear-gradient(90deg, var(--neon-fucsia), var(--neon-morado)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; padding-top: 40px; }
+
+        /* METRICAS */
+        .grid-metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 60px; }
+        .tarjeta-metrica { background: var(--bg-tarjeta); backdrop-filter: blur(12px); border: 2px solid var(--borde-tarjeta); padding: 25px; border-radius: 20px; text-align: center; }
+        .tarjeta-metrica h3 { font-size: 2.2rem; font-weight: 800; color: var(--neon-fucsia); margin-bottom: 5px; }
+        .tarjeta-metrica p { font-size: 1rem; color: var(--texto-secundario); font-weight: 700; }
+
+        /* NOSOTROS */
+        .sobre-nosotros { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 50px; align-items: center; background: var(--bg-tarjeta); backdrop-filter: blur(16px); border: 2px solid var(--neon-morado); padding: 50px; border-radius: 32px; margin-bottom: 80px; }
+        .sobre-texto h2 { font-size: 2.6rem; font-weight: 800; margin-bottom: 25px; background: linear-gradient(135deg, var(--neon-fucsia), var(--neon-morado)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .sobre-texto p { font-size: 1.2rem; line-height: 1.8; color: var(--texto-principal); text-align: justify; font-weight: 500; }
+        .sobre-video-container { border-radius: 24px; overflow: hidden; border: 3px solid var(--neon-morado); height: 380px; background: #000; box-shadow: 0 0 20px rgba(157, 78, 221, 0.3); }
+        .sobre-video-container video { width: 100%; height: 100%; object-fit: cover; }
+
+        /* CATALOGO */
+        .tienda-layout { display: grid; grid-template-columns: 300px 1fr; gap: 30px; margin-bottom: 80px; }
+        
+        /* SIDEBAR ACORDEÓN */
+        .sidebar-categorias { background: var(--bg-tarjeta); backdrop-filter: blur(12px); border: 2px solid var(--borde-tarjeta); border-radius: 24px; padding: 20px; position: sticky; top: 110px; height: fit-content; }
+        .sidebar-titulo { font-size: 1.3rem; font-weight: 800; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid var(--neon-morado); }
+        .acordeon-item { margin-bottom: 10px; border-radius: 12px; overflow: hidden; }
+        .acordeon-header { width: 100%; background: rgba(157, 78, 221, 0.1); border: none; padding: 12px 15px; font-size: 1rem; font-weight: 700; color: var(--texto-principal); text-align: left; cursor: pointer; display: flex; justify-content: space-between; }
+        .acordeon-header::after { content: '▾'; }
+        .acordeon-item.activo .acordeon-header { background: var(--neon-morado); color: #ffffff; }
+        .acordeon-contenido { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; background: rgba(0,0,0,0.02); }
+        .acordeon-list { list-style: none; padding: 10px 15px; }
+        .acordeon-list li a { display: block; padding: 6px 0; color: var(--texto-secundario); text-decoration: none; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+        .acordeon-list li a:hover { color: var(--neon-fucsia); padding-left: 5px; }
+
+        .contenido-tienda-derecho { display: flex; flex-direction: column; gap: 30px; }
+
+        /* PORTADAS MACRO */
+        .grid-portadas-categorias { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+        .tarjeta-portada { background: var(--bg-tarjeta); padding: 15px; border-radius: 24px; border: 2px solid var(--borde-tarjeta); text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .tarjeta-portada:hover, .tarjeta-portada.activa { border-color: var(--neon-fucsia); box-shadow: 0 0 15px rgba(255, 0, 127, 0.2); }
+        .circulo-portada { width: 100%; min-height: 140px; border-radius: 20px; overflow: hidden; border: 3px solid #ffffff; background: #ffffff; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; font-size: 2rem; box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .circulo-portada img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .etiqueta-portada { background: linear-gradient(90deg, var(--neon-morado), var(--neon-fucsia)); color: #ffffff; font-size: 0.85rem; font-weight: 800; padding: 4px 14px; border-radius: 8px; text-align: center; }
+
+        /* SECCIÓN DINÁMICA DE PRODUCTOS */
+        .seccion-dinamica-productos { background: var(--bg-tarjeta); padding: 35px; border-radius: 32px; border: 2px solid var(--neon-fucsia); box-shadow: 0 0 20px rgba(255, 0, 127, 0.1); backdrop-filter: blur(16px); }
+        .titulo-cuadro-dinamico { font-size: 1.6rem; font-weight: 800; margin-bottom: 25px; color: var(--texto-principal); border-left: 5px solid var(--neon-azul); padding-left: 15px; }
+        
+        .subtitulo-subseccion { font-size: 1.25rem; font-weight: 700; color: var(--neon-morado); margin: 25px 0 15px 0; border-bottom: 1px dashed var(--borde-tarjeta); padding-bottom: 5px; padding-top: 20px; }
+        .subtitulo-subseccion:first-of-type { margin-top: 0; padding-top: 0; }
+
+        .grid-productos-dinamicos { display: none; }
+        .grid-productos-dinamicos.activa { display: block; }
+        
+        .subgrid-productos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; }
+
+        /* TARJETAS DE PRODUCTO */
+        .tarjeta-producto { background: var(--box-impresion); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--borde-tarjeta); box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, border-color 0.3s ease; }
+        .tarjeta-producto:hover { transform: translateY(-10px); border-color: var(--neon-fucsia); box-shadow: 0 15px 30px rgba(255, 0, 127, 0.22), 0 0 15px rgba(255, 0, 127, 0.1); }
+        .producto-imagen-wrapper { width: 100%; height: 250px; overflow: hidden; position: relative; background: #fff; }
+        .producto-imagen-wrapper img { width: 100%; height: 100%; object-fit: contain; cursor: pointer; padding: 5px; transition: transform 0.4s ease; }
+        .tarjeta-producto:hover .producto-imagen-wrapper img { transform: scale(1.06); }
+        
+        .producto-imagen-wrapper::after { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(255, 0, 127, 0.4); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
+        .producto-imagen-wrapper:active::after { animation: clickGlow 0.4s ease-out; }
+        @keyframes clickGlow { 0% { width: 0; height: 0; opacity: 1; } 100% { width: 300px; height: 300px; opacity: 0; } }
+
+        .img-volante { object-fit: contain !important; background: #fdfdfd; }
+        .producto-badge { position: absolute; top: 15px; right: 15px; background: linear-gradient(135deg, var(--neon-fucsia), var(--neon-morado)); color: #ffffff; padding: 5px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 50px; z-index: 5; }
+        .producto-detalles { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .producto-detalles h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+        .producto-detalles p { font-size: 0.9rem; color: var(--texto-secundario); margin-bottom: 15px; }
+        .producto-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .producto-precio { font-size: 1.1rem; font-weight: 800; color: var(--neon-fucsia); }
+        .btn-pedir-producto { background: #000000; color: #ffffff; border: 2px solid var(--neon-azul); padding: 8px 18px; font-weight: 700; text-decoration: none; border-radius: 50px; font-size: 0.9rem; transition: all 0.3s ease; cursor: pointer; text-align: center; }
+        .btn-pedir-producto:hover { background: var(--neon-azul); color: #000000; box-shadow: 0 0 12px var(--neon-azul); }
+
+        /* DISEÑO SELECTOR DE COLORES SUPER GEL */
+        .selector-colores-lapicero { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 5px 0; background: rgba(0,0,0,0.03); padding: 8px; border-radius: 12px; }
+        .color-circulo { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.15); cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+        .color-circulo:hover, .color-circulo.seleccionado { transform: scale(1.25); border-color: var(--neon-fucsia); }
+        
+        .c-cafe { background-color: #5A3825; }
+        .c-limon { background-color: #79C000; }
+        .c-morado { background-color: #702283; }
+        .c-naranja { background-color: #FF6C00; }
+        .c-rosa { background-color: #E6007E; }
+        .c-turquesa { background-color: #00A0C6; }
+        .c-rosado { background-color: #F17CA7; }
+
+        /* CONTACTO Y UBICACIÓN */
+        .bloque-contacto { background: var(--bg-tarjeta); border: 2px solid var(--borde-tarjeta); border-radius: 32px; padding: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .info-item { display: flex; align-items: center; gap: 15px; padding: 20px; background: var(--box-impresion); border-radius: 18px; border-left: 5px solid var(--neon-fucsia); }
+        .info-icono { font-size: 2rem; }
+        .info-texto h4 { font-size: 1.1rem; font-weight: 800; }
+        .info-texto p, .info-texto a { font-size: 0.95rem; color: var(--texto-secundario); text-decoration: none; font-weight: 600; }
+
+        /* SECCIÓN DÓNDE QUEDAMOS */
+        .seccion-donde-quedamos { background: var(--bg-tarjeta); border: 2px solid var(--neon-azul); border-radius: 32px; padding: 40px; margin-bottom: 20px; box-shadow: 0 0 25px rgba(0, 210, 255, 0.15); backdrop-filter: blur(16px); text-align: center; }
+        .caja-ubicacion-detallada { background: var(--box-impresion); padding: 30px; border-radius: 20px; border: 1px solid var(--borde-tarjeta); display: inline-block; max-width: 600px; width: 100%; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .caja-ubicacion-detallada p { font-size: 1.2rem; font-weight: 700; margin-bottom: 15px; color: var(--texto-principal); }
+        .caja-ubicacion-detallada span { font-size: 1.05rem; font-weight: 600; color: var(--texto-secundario); display: block; font-style: italic; }
+
+        footer { text-align: center; padding: 40px 20px; color: var(--texto-secundario); border-top: 2px solid var(--neon-fucsia); background: rgba(255,255,255,0.1); margin-top: 40px; font-weight: 600; }
+
+        .visor-imagen { position: fixed; inset: 0; background: rgba(10, 10, 16, 0.94); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(8px); }
+        .visor-imagen.activo { display: flex; }
+        .visor-imagen img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 24px; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.16); }
+        .visor-cerrar, .visor-nav { position: absolute; border: none; color: #ffffff; background: rgba(255, 255, 255, 0.12); cursor: pointer; font-size: 1.6rem; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px); box-shadow: 0 10px 24px rgba(0,0,0,0.2); transition: transform 0.2s ease, background 0.2s ease; }
+        .visor-cerrar { top: 18px; right: 18px; }
+        .visor-nav { top: 50%; transform: translateY(-50%); }
+        .visor-nav-prev { left: 18px; }
+        .visor-nav-next { right: 18px; }
+        .visor-cerrar:hover, .visor-nav:hover { background: rgba(255, 0, 127, 0.8); transform: translateY(-50%) scale(1.04); }
+        .visor-cerrar:hover { transform: scale(1.04); }
+        .resultado-resaltado { outline: 2px solid var(--neon-azul); box-shadow: 0 0 0 4px rgba(0, 210, 255, 0.18); transform: translateY(-4px); }
+
+        /* --- RESPONSIVE / OPTIMIZACIÓN CELULARES --- */
+        @media (max-width: 900px) {
+            .navbar { top: 0; padding: 15px 20px; }
+            .nav-links { display: none; }
+            .nav-acciones { margin-left: auto; }
+            .menu-hamburguesa { display: flex; }
+            .btn-buscador-movil { display: flex; }
+            .buscador-barra { position: fixed; top: 74px; left: 0; right: 0; margin: 0; padding: 10px 16px; background: var(--navbar-bg); backdrop-filter: blur(14px); transform: translateY(-120%); opacity: 0; pointer-events: none; transition: all 0.3s ease; }
+            .buscador-barra.activa { transform: translateY(0); opacity: 1; pointer-events: auto; }
+            
+            .menu-hamburguesa.abierto span:nth-child(1) { transform: rotate(45deg) translate(2px, 2px); }
+            .menu-hamburguesa.abierto span:nth-child(2) { opacity: 0; }
+            .menu-hamburguesa.abierto span:nth-child(3) { transform: rotate(-45deg) translate(2px, -2px); }
+
+            .hero { padding: 110px 15px 40px 15px; }
+            .hero h1 { font-size: 2.4rem; }
+            .hero-logo { max-width: 270px; margin-bottom: 12px; }
+            
+            .tienda-layout { grid-template-columns: 1fr; }
+            .sidebar-categorias { display: none; }
+            
+            .sobre-nosotros { grid-template-columns: 1fr; padding: 25px; gap: 25px; }
+            .sobre-video-container { height: 240px; }
+            .seccion-dinamica-productos { padding: 20px 15px; border-radius: 20px; }
+            .subgrid-productos { grid-template-columns: 1fr; gap: 20px; }
+            
+            .magic-cursor { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="preloader">
+        <img src="logo.jpg.jpg" alt="Cargando..." class="logo-carga">
+        <div class="texto-carga">Preparando la magia...</div>
+    </div>
+
+    <div class="magic-cursor" id="cursorMagico"></div>
+
+    <div class="caja-sorpresa-alerta" id="alertaSorpresa">
+        <h4>✨ ¡Tu Combo Ideal! ✨</h4>
+        <p id="textoSorpresa">Cargando...</p>
+        <button onclick="cerrarSorpresa()">¡Me encanta! 🎈</button>
+    </div>
+
+    <div class="contenedor-globos" id="contenedorGlobos"></div>
+
+    <div class="contenedor-flotante">
+        <button class="btn-sorpresa" id="botonSorpresa" title="Generador de Ideas">✨</button>
+        <button class="theme-toggle" id="botonModo">🌙</button>
+    </div>
+
+    <!-- NAVBAR AL TOPE SUPERIOR -->
+    <nav class="navbar">
+        <a href="#" class="nav-logo">
+            <img src="logo.jpg.jpg" alt="Logo">
+            <span>Cachivaches Mi Lujo</span>
+        </a>
+        
+        <div class="nav-acciones">
+            <button class="btn-buscador-movil" id="botonBuscadorMovil" type="button" aria-label="Buscar productos">🔍</button>
+            <button class="menu-hamburguesa" id="linkHamburguesa" onclick="toggleMenuMovil()" type="button" aria-label="Abrir menú">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="#">Inicio</a></li>
+            <li><a href="#nosotros">Nosotros</a></li>
+            <li>
+                <a href="#tienda">Productos ▾</a>
+                <ul class="dropdown-menu">
+                    <li><a onclick="cambiarCategoria('papeleria', 'sub-escolar')">✏️ Escolar</a></li>
+                    <li><a onclick="cambiarCategoria('papeleria', 'sub-pegantes')">💧 Pegantes y Adhesivos</a></li>
+                    <li><a onclick="cambiarCategoria('papeleria', 'sub-empaques')">📦 Empaques y Envolturas</a></li>
+                    <li><a onclick="cambiarCategoria('pinateria')">🎈 Piñatería</a></li>
+                    <li><a onclick="cambiarCategoria('variedades')">✨ Variedades</a></li>
+                </ul>
+            </li>
+            <li><a href="#donde-quedamos">Dónde Quedamos</a></li>
+        </ul>
+    </nav>
+
+    <div class="buscador-barra" id="buscadorBarra">
+        <input type="text" id="buscadorProductos" placeholder="Buscar productos..." aria-label="Buscar productos">
+    </div>
+
+    <!-- MENÚ LATERAL DESPLEGABLE MÓVIL -->
+    <div class="menu-movil-overlay" id="menuMovil">
+        <a href="#" onclick="toggleMenuMovil()">Inicio 🏠</a>
+        <a href="#nosotros" onclick="toggleMenuMovil()">Nosotros 👥</a>
+        
+        <div class="opcion-productos-movil" id="itemProductosMovil">
+            <h4 onclick="toggleSublistaMovil()">Productos 🛍️ ▾</h4>
+            <ul class="sublista-movil">
+                <li><a onclick="cambiarCategoriaMovil('papeleria', 'sub-escolar')">✏️ Escolar</a></li>
+                <li><a onclick="cambiarCategoriaMovil('papeleria', 'sub-pegantes')">💧 Pegantes</a></li>
+                <li><a onclick="cambiarCategoriaMovil('papeleria', 'sub-empaques')">📦 Empaques</a></li>
+                <li><a onclick="cambiarCategoriaMovil('pinateria')">🎈 Piñatería</a></li>
+                <li><a onclick="cambiarCategoriaMovil('variedades')">✨ Variedades</a></li>
+            </ul>
+        </div>
+        
+        <a href="#donde-quedamos" onclick="toggleMenuMovil()">Dónde Quedamos 📍</a>
+    </div>
+
+    <header class="hero">
+        <img src="logo.jpg.jpg" alt="Logo Oficial" class="hero-logo" onclick="lanzarConfeti(event)">
+        <h1>Cachivaches Mi Lujo</h1>
+        <p>¡Papelería, Piñatería y Variedades con la mejor atención y surtido en un solo lugar!</p>
+        <br>
+        <a href="https://wa.me/573229457604?text=Hola%20Cachivaches!%20Quiero%20consultar%20por%20un%20producto" class="btn-whatsapp" target="_blank">
+            💬 ¡Escríbenos y consulta por WhatsApp!
+        </a>
+    </header>
+
+    <main class="container">
+
+        <section class="grid-metricas revelar">
+            <div class="tarjeta-metrica">
+                <h3>+1000</h3>
+                <p>Productos Disponibles</p>
+            </div>
+            <div class="tarjeta-metrica">
+                <h3>100%</h3>
+                <p>Excelente Atención</p>
+            </div>
+            <div class="tarjeta-metrica">
+                <h3>Bogotá</h3>
+                <p>Ubicación Central en la 38</p>
+            </div>
+        </section>
+
+        <section class="sobre-nosotros revelar" id="nosotros">
+            <div class="sobre-texto">
+                <h2>Nuestra Historia e Instalaciones</h2>
+                <p>En <strong>Cachivaches Mi Lujo</strong> nos apasiona llenar de alegría y color los hogares de nuestra comunidad, reuniendo todo lo que necesitas bajo un mismo techo en San Andresito de la 38. Ofrecemos una excelente variedad en artículos escolares, decoraciones mágicas para fiestas y empaques industriales. ¡Dale play para conocer nuestro local!</p>
+            </div>
+            <div class="sobre-video-container">
+                <video src="negocio.mp4" controls autoplay muted loop></video>
+            </div>
+        </section>
+
+        <h2 class="section-title revelar" id="tienda">Catálogo de Productos 🛍️</h2>
+        
+        <div class="tienda-layout revelar">
+            
+            <aside class="sidebar-categorias">
+                <div class="sidebar-titulo">Secciones</div>
+                <div class="acordeon-item activo" id="acordeon-papeleria">
+                    <button class="acordeon-header" onclick="toggleAcordeon(this)">Papelería</button>
+                    <div class="acordeon-contenido" style="max-height: 400px;">
+                        <ul class="acordeon-list">
+                            <li><a onclick="cambiarCategoria('papeleria', 'sub-escolar')">✏️ Escolar</a></li>
+                            <li><a onclick="cambiarCategoria('papeleria', 'sub-pegantes')">💧 Pegantes y Adhesivos</a></li>
+                            <li><a onclick="cambiarCategoria('papeleria', 'sub-empaques')">📦 Empaques y Envolturas</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="acordeon-item" id="acordeon-pinateria">
+                    <button class="acordeon-header" onclick="toggleAcordeon(this)">Piñatería</button>
+                    <div class="acordeon-contenido">
+                        <ul class="acordeon-list">
+                            <li><a onclick="cambiarCategoria('pinateria')">🎉 Artículos de Fiesta</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="acordeon-item" id="acordeon-variedades">
+                    <button class="acordeon-header" onclick="toggleAcordeon(this)">Variedades</button>
+                    <div class="acordeon-contenido">
+                        <ul class="acordeon-list">
+                            <li><a onclick="cambiarCategoria('variedades')">✨ Manualidades y Diversión</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="contenido-tienda-derecho">
+                
+                <div class="grid-portadas-categorias">
+                    <div class="tarjeta-portada activa" id="portada-papeleria" onclick="cambiarCategoria('papeleria')">
+                        <div class="circulo-portada"><img src="logo papeleria.png" alt="Papelería"></div>
+                        <span class="etiqueta-portada">Papelería</span>
+                    </div>
+                    <div class="tarjeta-portada" id="portada-pinateria" onclick="cambiarCategoria('pinateria')">
+                        <div class="circulo-portada"><img src="logo piñateria.png" alt="Piñatería"></div>
+                        <span class="etiqueta-portada">Piñatería</span>
+                    </div>
+                    <div class="tarjeta-portada" id="portada-variedades" onclick="cambiarCategoria('variedades')">
+                        <div class="circulo-portada"><img src="logo variedad.png" alt="Variedades"></div>
+                        <span class="etiqueta-portada">Variedades</span>
+                    </div>
+                </div>
+
+                <section class="seccion-dinamica-productos">
+                    <h3 class="titulo-cuadro-dinamico" id="tituloDinamico">Mostrando: Papelería</h3>
+
+                    <div class="grid-productos-dinamicos activa" id="vista-papeleria">
+                        <div class="subtitulo-subseccion" id="sub-escolar">✏️ Escolar y Oficina</div>
+                        <div class="subgrid-productos">
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Escolar</span>
+                                    <img src="agenda.jpeg" alt="Agenda" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Agenda Vertical Pasta Dura</h3>
+                                    <p>Cuadernos y agendas con los mejores diseños para tus notas escolares o profesionales.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Surtido</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20la%20Agenda%20Vertical" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Comercial</span>
+                                    <img src="facturero.png" alt="Facturero Autocopiante Mediano" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Facturero Autocopiante Mediano</h3>
+                                    <p>Práctico y confiable de 30 pares (original y copia). Perfecto para llevar las cuentas claras de tu negocio.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">30 Pares</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20el%20Facturero%20Autocopiante" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge" id="badge-lapicero">Paquete x12</span>
+                                    <button type="button" onclick="cambiarLap(-1)" style="position:absolute;left:5px;top:45%;z-index:9">⬅</button><img id="img-dinamica-lapicero" src="boligrafo_2.png" alt="Bolígrafo Offiesco Semi Gel" onclick="lanzarConfeti(event)"><button type="button" onclick="cambiarLap(1)" style="position:absolute;right:5px;top:45%;z-index:9">➡</button>
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3 id="titulo-lapicero">Bolígrafo Offiesco Semi Gel - Paquete x12</h3>
+                                    <p>Escritura ultra suave, punta fina de 0.7mm y tinta de alto rendimiento. ¡Selecciona un color abajo!</p>
+                                    <div class="selector-colores-lapicero">
+                                        <span class="color-circulo seleccionado" onclick="cambiarColorLapicero('boligrafo_2.png', 'Paquete x12', 'Paquete x12', this)" style="background: linear-gradient(45deg, #ff007f, #00d2ff, #9d4edd); border: 2px solid #fff;"></span>
+                                        <span class="color-circulo c-turquesa" onclick="cambiarColorLapicero('lapicero turquesa_2.png', 'Azul Turquesa', 'Turquesa', this)"></span>
+                                        <span class="color-circulo c-cafe" onclick="cambiarColorLapicero('lapicero cafe_2.png', 'Café', 'Café', this)"></span>
+                                        <span class="color-circulo c-limon" onclick="cambiarColorLapicero('lapicero limon_2.png', 'Verde Limón', 'Limón', this)"></span>
+                                        <span class="color-circulo c-morado" onclick="cambiarColorLapicero('lapicero morado_2.png', 'Morado', 'Morado', this)"></span>
+                                        <span class="color-circulo c-naranja" onclick="cambiarColorLapicero('lapicero naranja_2.png', 'Naranja', 'Naranja', this)"></span>
+                                        <span class="color-circulo c-rosa" onclick="cambiarColorLapicero('lapicero rosa_2.png', 'Rosa Fucsia', 'Rosa', this)"></span>
+                                        <span class="color-circulo c-rosado" onclick="cambiarColorLapicero('lapicero rosado_2.png', 'Rosado Pastel', 'Rosado', this)"></span>
+                                    </div>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Punta 0.7mm</span>
+                                        <a id="btn-whatsapp-lapicero" href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20el%20paquete%20de%2012%20unidades%20de%20Boligrafos%20Semi%20Gel" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Retráctil</span>
+                                    <button type="button" onclick="cambiarRetractil(-1)" style="position:absolute;left:5px;top:45%;z-index:9">⬅</button>
+                                    <img id="img-dinamica-retractil" src="lapicero retractil.png" alt="Bolígrafo Retráctil" onclick="lanzarConfeti(event)">
+                                    <button type="button" onclick="cambiarRetractil(1)" style="position:absolute;right:5px;top:45%;z-index:9">➡</button>
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Bolígrafo Retráctil</h3>
+                                    <p>Diseño práctico y cómodo para llevar contigo, con escritura suave y punta confiable.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Surtido</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20el%20Bol%C3%ADgrafo%20Retr%C3%A1ctil" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Corrector</span>
+                                    <button type="button" onclick="cambiarCorrector(-1)" style="position:absolute;left:5px;top:45%;z-index:9">⬅</button>
+                                    <img id="img-dinamica-corrector" src="lapiz corrector.png" alt="Lápiz corrector" onclick="lanzarConfeti(event)">
+                                    <button type="button" onclick="cambiarCorrector(1)" style="position:absolute;right:5px;top:45%;z-index:9">➡</button>
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Lápiz Corrector</h3>
+                                    <p>Ideal para corregir errores con precisión y facilidad, perfecto para cuadernos y documentos.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Surtido</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20el%20L%C3%A1piz%20Corrector" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Lápiz</span>
+                                    <img src="lapiz negro.png" alt="Lápiz Negro Paper Mate Mirado" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Lápiz Negro Paper Mate Mirado</h3>
+                                    <p>Mina oscura reforzada HB #2 ultra resistente a las quebraduras. Ideal para apuntes.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Caja x12</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20la%20Caja%20de%20Lapiz%20Negro%20Mirado" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Lápiz</span>
+                                    <img src="lapiz rojo.png" alt="Lápiz Rojo Paper Mate Mirado" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Lápiz Rojo Paper Mate Mirado</h3>
+                                    <p>Escritura suave con un color rojo intenso perfecto para destacar apuntes importantes o calificar tareas.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Caja x12</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20la%20Caja%20de%20Lapiz%20Rojo%20Mirado" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="subtitulo-subseccion" id="sub-pegantes">💧 Pegantes y Adhesivos</div>
+                        <div class="subgrid-productos">
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Adhesivo</span>
+                                    <img src="silicona liquida.png" alt="Silicona Líquida MAE 60ml" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Silicona Líquida MAE 60 ml</h3>
+                                    <p>Fórmula líquida de excelente adherencia, secado transparente y práctico aplicador para manualidades.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Frasco 60ml</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20la%20Silicona%20Liquida%20MAE%20de%2060ml" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Adhesivo</span>
+                                    <img src="silicona liquida 2.png" alt="Silicona Líquida Ultrapega GiGO 100ml" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Silicona Líquida Ultrapega GiGO 100ml</h3>
+                                    <p>Pegante líquido de alta resistencia, no tóxico y multiusos. Ideal para cartón, foamy y madera.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Frasco 100ml</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20la%20Silicona%20Liquida%20Ultrapega%20GiGO" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Barra</span>
+                                    <img src="silicona barra.png" alt="Silicona Delgada en Barra Eterna" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Silicona Delgada en Barra Eterna</h3>
+                                    <p>Medidas de 7.2 mm x 27.5 cm. Barras transparentes de alto rendimiento y pegado rápido para pistolas.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Paquete 1kg</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20la%20Silicona%20Delgada%20en%20Barra" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="subtitulo-subseccion" id="sub-empaques">📦 Empaques y Envolturas</div>
+                        <div class="subgrid-productos">
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Empaque</span>
+                                    <img src="cinta trasparente.jpeg" alt="Cinta" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Cinta Transparente Alta Adhesión</h3>
+                                    <p>Cintas de embalaje resistentes y seguras para sellar todo tipo de cajas y empaques industriales.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Al por mayor</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20la%20Cinta" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Empaque</span>
+                                    <img src="vinipel.jpeg" alt="Vinipel" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Papel Vinipel Transparente</h3>
+                                    <p>Plástico elástico transparente ideal para protección, embalajes y organización de envolturas.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Industrial</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20el%20Vinipel%20Transparente" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Empaque Oculto</span>
+                                    <img src="vinipel negro.png" alt="Vinipel Negro Industrial" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Vinipel Negro Industrial y Hogar</h3>
+                                    <p>Rollo de 30 cm x 300 m. Film plástico de alta resistencia opaco, ideal para proteger mercancías.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">30cm x 300m</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20el%20Vinipel%20Negro%20Industrial" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-productos-dinamicos" id="vista-pinateria">
+                        <div class="subtitulo-subseccion">🎉 Artículos de Fiesta</div>
+                        <div class="subgrid-productos">
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Números / Globos</span>
+                                    <img src="image_da34de.jpg" alt="Globos Números" class="img-volante" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Globos de Números Metalizados</h3>
+                                    <p>¡Haz que cada momento cuente! Disponibles en Dorado, Plateado y Oro Rosa en varios tamaños.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Premium</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Quiero%20informacion%20de%20los%20Globos%20de%20Numeros" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Decoración</span>
+                                    <img src="image_da34e5.jpg" alt="Cortina Metalizada" class="img-volante" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Cortina Metalizada Premium</h3>
+                                    <p>¡Dale color, brillo y diversión a tus fiestas! Cortinas livianas y reutilizables.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Brillo Total</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Quiero%20informacion%20de%20las%20Cortinas%20Metalizadas" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Letreros</span>
+                                    <img src="image_da3503.jpg" alt="Guirnalda Feliz Cumpleaños" class="img-volante" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Guirnalda Feliz Cumpleaños</h3>
+                                    <p>El detalle perfecto hecho en material duradero, fácil de colgar y en una espectacular variedad de colores.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Surtido</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Quiero%20informacion%20de%20la%20Guirnalda%20de%20Cumpleaños" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-productos-dinamicos" id="vista-variedades">
+                        <div class="subtitulo-subseccion">✨ Manualidades y Diversión</div>
+                        <div class="subgrid-productos">
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Juegos</span>
+                                    <img src="image_da4441.jpg" alt="Slime Ranita" class="img-volante" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Slime de Ranita Coleccionable</h3>
+                                    <p>Textura única, suave y elástica que encanta a todos. Seguro, divertido y de colores brillantes.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Diversión</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20el%20Slime%20de%20Ranita" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tarjeta-producto">
+                                <div class="producto-imagen-wrapper">
+                                    <span class="producto-badge">Costura</span>
+                                    <img src="image_da4420.jpg" alt="Hilo Encerado" class="img-volante" onclick="lanzarConfeti(event)">
+                                </div>
+                                <div class="producto-detalles">
+                                    <h3>Hilo Encerado de Alta Calidad</h3>
+                                    <p>Brillante, ultra resistente y perfecto para marroquinería, calzado, artesanías o costuras.</p>
+                                    <div class="producto-footer">
+                                        <span class="producto-precio">Varios Tonos</span>
+                                        <a href="https://wa.me/573229457604?text=Hola!%20Me%20interesa%20consultar%20por%20los%20Hilos%20Encerados" class="btn-pedir-producto" target="_blank">Consultar 💬</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <h2 class="section-title revelar" id="contacto">Contacto Directo ✨</h2>
+        <section class="bloque-contacto revelar">
+            <div class="info-item">
+                <div class="info-icono">📧</div>
+                <div class="info-texto">
+                    <h4>Correo Electrónico</h4>
+                    <a href="mailto:cachivachesmilujo@gmail.com">cachivachesmilujo@gmail.com</a>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icono">📞</div>
+                <div class="info-texto">
+                    <h4>Celular / WhatsApp</h4>
+                    <a href="https://wa.me/573229457604" target="_blank">+57 322 945 7604</a>
+                </div>
+            </div>
+        </section>
+
+        <h2 class="section-title revelar" id="donde-quedamos">Dónde Quedamos 📍</h2>
+        <section class="seccion-donde-quedamos revelar">
+            <div class="caja-ubicacion-detallada">
+                <p>🏢 Carrera 38 # 10 -90 local 1089 Centro Comercial Puerto López - San Andresito de la 38 - Bogotá</p>
+                <span>Visítanos en nuestro local principal para conocer todo nuestro stock de primera mano. ¡Te esperamos con la mejor atención!</span>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Cachivaches Mi Lujo. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                preloader.style.visibility = 'hidden';
+                revelarElementos();
+            }, 1800);
+        });
+
+        window.addEventListener('scroll', revelarElementos);
+        function revelarElementos() {
+            const elementos = document.querySelectorAll('.revelar');
+            elementos.forEach(el => {
+                const puntoVentana = window.innerHeight / 1.15;
+                const topElemento = el.getBoundingClientRect().top;
+                if (topElemento < puntoVentana) {
+                    el.classList.add('visible');
+                }
+            });
+        }
+
+        const cursorMagico = document.getElementById('cursorMagico');
+        const simbolosEstrellas = ['✨', '🎈', '⭐', '🌸'];
+
+        if (window.innerWidth > 900) {
+            cursorMagico.style.display = 'block';
+            window.addEventListener('mousemove', (e) => {
+                cursorMagico.style.left = e.clientX + 'px';
+                cursorMagico.style.top = e.clientY + 'px';
+                if (Math.random() < 0.2) { 
+                    crearEstrellita(e.clientX, e.clientY);
+                }
+            });
+        }
+
+        function crearEstrellita(x, y) {
+            const p = document.createElement('div');
+            p.className = 'sparkle-particle';
+            p.textContent = simbolosEstrellas[Math.floor(Math.random() * simbolosEstrellas.length)];
+            p.style.left = x + 'px';
+            p.style.top = y + 'px';
+            p.style.color = ['#ff007f', '#00d2ff', '#9d4edd', '#ffd166'][Math.floor(Math.random() * 4)];
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 800);
+        }
+
+        const menuMovil = document.getElementById('menuMovil');
+        const linkHamburguesa = document.getElementById('linkHamburguesa');
+        const itemProductosMovil = document.getElementById('itemProductosMovil');
+
+        function toggleMenuMovil() {
+            menuMovil.classList.toggle('activo');
+            linkHamburguesa.classList.toggle('abierto');
+        }
+
+        function toggleSublistaMovil() {
+            itemProductosMovil.classList.toggle('abierto');
+        }
+
+        function cambiarCategoriaMovil(categoria, subseccionId = null) {
+            toggleMenuMovil();
+            cambiarCategoria(categoria, subseccionId);
+        }
+
+        const ideasSorpresa = [
+            "🎈 ¡Combo Fiesta de Neon! Combina una cortina metalizada fucsia y globos de números.",
+            "📚 ¡Kit de Oficina! Estrena hoy tus factureros y bolígrafos semi gel de trazo fino.",
+            "✏️ ¡Regreso a Clases! Lleva tus lápices Paper Mate Mirado rojos y negros ultra resistentes.",
+            "📦 ¡Empaque Profesional! Vinipel negro industrial y siliconas líquidas para proyectos impecables."
+        ];
+
+        const botonSorpresa = document.getElementById('botonSorpresa');
+        const alertaSorpresa = document.getElementById('alertaSorpresa');
+        const textoSorpresa = document.getElementById('textoSorpresa');
+
+        botonSorpresa.addEventListener('click', () => {
+            const ideaAleatoria = ideasSorpresa[Math.floor(Math.random() * ideasSorpresa.length)];
+            textoSorpresa.textContent = ideaAleatoria;
+            alertaSorpresa.classList.add('activa');
+            confetti({ particleCount: 180, spread: 100, origin: { y: 0.6 } });
+        });
+
+        function cerrarSorpresa() { alertaSorpresa.classList.remove('activa'); }
+
+        function cambiarColorLapicero(rutaImagen, nombreColor, textoBadge, elementoBoton) {
+            document.getElementById('img-dinamica-lapicero').src = rutaImagen;
+            
+            if (textoBadge === 'Paquete x12') {
+                document.getElementById('titulo-lapicero').textContent = "Bolígrafo Offiesco Semi Gel - Paquete x12";
+                const mensajeEncodificado = encodeURIComponent("Hola! Me interesa el paquete de 12 unidades de Boligrafos Semi Gel");
+                document.getElementById('btn-whatsapp-lapicero').href = "https://wa.me/573229457604?text=" + mensajeEncodificado;
+            } else {
+                document.getElementById('titulo-lapicero').textContent = "Bolígrafo Semi Gel - " + nombreColor;
+                const mensajeEncodificado = encodeURIComponent("Hola! Me interesan los Bolígrafos Semi Gel en color " + nombreColor);
+                document.getElementById('btn-whatsapp-lapicero').href = "https://wa.me/573229457604?text=" + mensajeEncodificado;
+            }
+            
+            document.getElementById('badge-lapicero').textContent = textoBadge;
+            
+            const contenedor = elementoBoton.parentElement;
+            contenedor.querySelectorAll('.color-circulo').forEach(btn => btn.classList.remove('seleccionado'));
+            elementoBoton.classList.add('seleccionado');
+
+            confetti({ particleCount: 30, spread: 40, origin: { x: 0.5, y: 0.6 } });
+        }
+
+        function cambiarCategoria(categoria, subseccionId = null) {
+            document.querySelectorAll('.grid-productos-dinamicos').forEach(v => v.classList.remove('activa'));
+            document.querySelectorAll('.tarjeta-portada').forEach(p => p.classList.remove('activa'));
+            
+            const titulo = document.getElementById('tituloDinamico');
+
+            if (categoria === 'papeleria') {
+                document.getElementById('vista-papeleria').classList.add('activa');
+                document.getElementById('portada-papeleria').classList.add('activa');
+                titulo.textContent = "Mostrando: Papelería";
+                abrirAcordeonAutomatico('acordeon-papeleria');
+            } else if (categoria === 'pinateria') {
+                document.getElementById('vista-pinateria').classList.add('activa');
+                document.getElementById('portada-pinateria').classList.add('activa');
+                titulo.textContent = "Mostrando: Piñatería";
+                abrirAcordeonAutomatico('acordeon-pinateria');
+            } else if (categoria === 'variedades') {
+                document.getElementById('vista-variedades').classList.add('activa');
+                document.getElementById('portada-variedades').classList.add('activa');
+                titulo.textContent = "Mostrando: Variedades";
+                abrirAcordeonAutomatico('acordeon-variedades');
+            }
+
+            if (subseccionId) {
+                setTimeout(() => {
+                    const elementoTarget = document.getElementById(subseccionId);
+                    if (elementoTarget) {
+                        elementoTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 100);
+            } else {
+                document.getElementById('tienda').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function abrirAcordeonAutomatico(id) {
+            document.querySelectorAll('.acordeon-item').forEach(el => {
+                el.classList.remove('activo');
+                el.querySelector('.acordeon-contenido').style.maxHeight = null;
+            });
+            const item = document.getElementById(id);
+            if(item) {
+                item.classList.add('activo');
+                const contenido = item.querySelector('.acordeon-contenido');
+                contenido.style.maxHeight = contenido.scrollHeight + "px";
+            }
+        }
+
+        function lanzarConfeti(evento) {
+            confetti({
+                particleCount: 120, spread: 70,
+                origin: { x: evento.clientX / window.innerWidth, y: evento.clientY / window.innerHeight },
+                colors: ['#00d2ff', '#ff007f', '#9d4edd', '#ffd166', '#25d366']
+            });
+        }
+
+        const contenedorGlobos = document.getElementById('contenedorGlobos');
+        const coloresGlobos = ['#ff007f', '#00d2ff', '#9d4edd', '#ffd166'];
+        function crearGlobo() {
+            const globo = document.createElement('div');
+            globo.className = 'globo';
+            globo.style.left = `${Math.random() * 100}vw`;
+            globo.style.backgroundColor = coloresGlobos[Math.floor(Math.random() * coloresGlobos.length)];
+            globo.style.animationDuration = `${Math.random() * 6 + 8}s`;
+            contenedorGlobos.appendChild(globo);
+            setTimeout(() => globo.remove(), 12000);
+        }
+        setInterval(crearGlobo, 2500);
+
+        function toggleAcordeon(boton) {
+            const item = boton.parentElement;
+            const contenido = boton.nextElementSibling;
+            if (item.classList.contains('activo')) {
+                item.classList.remove('activo');
+                contenido.style.maxHeight = null;
+            } else {
+                document.querySelectorAll('.acordeon-item').forEach(el => {
+                    el.classList.remove('activo');
+                    el.querySelector('.acordeon-contenido').style.maxHeight = null;
+                });
+                item.classList.add('activo');
+                contenido.style.maxHeight = contenido.scrollHeight + "px";
+                if(item.id === 'acordeon-papeleria') cambiarCategoria('papeleria');
+                if(item.id === 'acordeon-pinateria') cambiarCategoria('pinateria');
+                if(item.id === 'acordeon-variedades') cambiarCategoria('variedades');
+            }
+        }
+
+        const botonModo = document.getElementById('botonModo');
+        botonModo.addEventListener('click', () => {
+            if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                botonModo.textContent = '🌙';
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                botonModo.textContent = '☀️';
+            }
+        });
+    </script>
+
+<div id="visorImagen" class="visor-imagen" aria-hidden="true">
+    <button id="cerrarImagen" class="visor-cerrar" type="button" aria-label="Cerrar imagen">&times;</button>
+    <button id="btnLightboxPrev" class="visor-nav visor-nav-prev" type="button" aria-label="Imagen anterior">‹</button>
+    <img id="imagenGrande" alt="Vista ampliada del producto">
+    <button id="btnLightboxNext" class="visor-nav visor-nav-next" type="button" aria-label="Imagen siguiente">›</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const buscador = document.getElementById("buscadorProductos");
+    const botonBuscadorMovil = document.getElementById("botonBuscadorMovil");
+    const buscadorBarra = document.getElementById("buscadorBarra");
+
+    if (buscador) {
+        const resaltarPrimerResultado = () => {
+            const productosVisibles = Array.from(document.querySelectorAll(".tarjeta-producto")).filter((producto) => producto.style.display !== "none");
+            if (!productosVisibles.length) return;
+
+            productosVisibles.forEach((producto) => producto.classList.remove("resultado-resaltado"));
+            const primerResultado = productosVisibles[0];
+            primerResultado.classList.add("resultado-resaltado");
+            primerResultado.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => primerResultado.classList.remove("resultado-resaltado"), 1800);
+        };
+
+        buscador.addEventListener("input", () => {
+            const texto = buscador.value.trim().toLowerCase();
+            document.querySelectorAll(".tarjeta-producto").forEach((producto) => {
+                const coincide = producto.innerText.toLowerCase().includes(texto);
+                producto.style.display = coincide ? "" : "none";
+            });
+
+            if (texto) {
+                const productosVisibles = Array.from(document.querySelectorAll(".tarjeta-producto")).filter((producto) => producto.style.display !== "none");
+                if (productosVisibles.length) {
+                    productosVisibles[0].scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+            }
+        });
+
+        buscador.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === "ArrowDown") {
+                event.preventDefault();
+                resaltarPrimerResultado();
+            }
+        });
+    }
+
+    if (botonBuscadorMovil && buscadorBarra) {
+        botonBuscadorMovil.addEventListener("click", (event) => {
+            event.stopPropagation();
+            buscadorBarra.classList.toggle("activa");
+            if (buscadorBarra.classList.contains("activa")) {
+                buscador.focus();
+            } else {
+                buscador.blur();
+            }
+        });
+
+        document.addEventListener("click", (event) => {
+            if (window.innerWidth <= 900 && !event.target.closest(".buscador-barra") && !event.target.closest(".btn-buscador-movil")) {
+                buscadorBarra.classList.remove("activa");
+            }
+        });
+    }
+
+    const visor = document.getElementById("visorImagen");
+    const imgGrande = document.getElementById("imagenGrande");
+    const cerrar = document.getElementById("cerrarImagen");
+    const btnPrev = document.getElementById("btnLightboxPrev");
+    const btnNext = document.getElementById("btnLightboxNext");
+
+    let galerias = [];
+    let indiceGaleria = 0;
+    let touchStartX = 0;
+
+    function actualizarBotonesGaleria() {
+        const mostrar = galerias.length > 1;
+        btnPrev.style.display = mostrar ? "flex" : "none";
+        btnNext.style.display = mostrar ? "flex" : "none";
+    }
+
+    function mostrarImagenGaleria(index) {
+        if (!galerias.length) return;
+        indiceGaleria = (index + galerias.length) % galerias.length;
+        imgGrande.src = galerias[indiceGaleria];
+        imgGrande.alt = "Vista ampliada del producto";
+        visor.classList.add("activo");
+        visor.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        actualizarBotonesGaleria();
+    }
+
+    function cerrarVisor() {
+        visor.classList.remove("activo");
+        visor.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+    }
+
+    function abrirVisorDesdeImagen(imagen) {
+        const card = imagen.closest(".tarjeta-producto");
+        const imgLapicero = document.getElementById("img-dinamica-lapicero");
+
+        if (card && imgLapicero && imagen === imgLapicero) {
+            galerias = lapImgs.slice();
+            indiceGaleria = lapI;
+        } else {
+            galerias = [imagen.getAttribute("src")];
+            indiceGaleria = 0;
+        }
+
+        mostrarImagenGaleria(indiceGaleria);
+    }
+
+    document.querySelectorAll(".producto-imagen-wrapper img").forEach((imagen) => {
+        imagen.addEventListener("click", (event) => {
+            event.stopPropagation();
+            abrirVisorDesdeImagen(imagen);
+        });
+    });
+
+    document.querySelectorAll(".tarjeta-producto").forEach((producto) => {
+        producto.addEventListener("click", (event) => {
+            if (event.target.closest(".producto-imagen-wrapper img")) return;
+            const textoBusqueda = buscador ? buscador.value.trim().toLowerCase() : "";
+            if (!textoBusqueda) return;
+
+            producto.classList.add("resultado-resaltado");
+            producto.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => producto.classList.remove("resultado-resaltado"), 1600);
+        });
+    });
+
+    cerrar.addEventListener("click", cerrarVisor);
+    visor.addEventListener("click", (event) => {
+        if (event.target === visor) cerrarVisor();
+    });
+    btnPrev.addEventListener("click", () => mostrarImagenGaleria(indiceGaleria - 1));
+    btnNext.addEventListener("click", () => mostrarImagenGaleria(indiceGaleria + 1));
+
+    document.addEventListener("keydown", (event) => {
+        if (!visor.classList.contains("activo")) return;
+        if (event.key === "ArrowRight") mostrarImagenGaleria(indiceGaleria + 1);
+        if (event.key === "ArrowLeft") mostrarImagenGaleria(indiceGaleria - 1);
+        if (event.key === "Escape") cerrarVisor();
+    });
+
+    visor.addEventListener("touchstart", (event) => {
+        touchStartX = event.touches[0].clientX;
+    }, { passive: true });
+
+    visor.addEventListener("touchend", (event) => {
+        const delta = event.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(delta) > 50) {
+            mostrarImagenGaleria(delta < 0 ? indiceGaleria + 1 : indiceGaleria - 1);
+        }
+    });
+});
+</script>
+<script>
+const lapImgs=['boligrafo_2.png','lapicero turquesa_2.png','lapicero cafe_2.png','lapicero limon_2.png','lapicero morado_2.png','lapicero naranja_2.png','lapicero rosa_2.png','lapicero rosado_2.png'];let lapI=0;
+function cambiarLap(d){lapI=(lapI+d+lapImgs.length)%lapImgs.length;document.getElementById('img-dinamica-lapicero').src=lapImgs[lapI];}
+const retractilImgs=['lapicero retractil.png','lapicero retractil 2.png'];let retractilI=0;
+function cambiarRetractil(d){retractilI=(retractilI+d+retractilImgs.length)%retractilImgs.length;const img=document.getElementById('img-dinamica-retractil');if(img){img.src=retractilImgs[retractilI];}}
+const correctorImgs=['lapiz corrector.png','lapiz corrector 1.png'];let correctorI=0;
+function cambiarCorrector(d){correctorI=(correctorI+d+correctorImgs.length)%correctorImgs.length;const img=document.getElementById('img-dinamica-corrector');if(img){img.src=correctorImgs[correctorI];}}
+document.addEventListener('DOMContentLoaded',()=>{const img=document.getElementById('img-dinamica-lapicero');if(img){let sx=0;img.addEventListener('touchstart',e=>sx=e.touches[0].clientX);img.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)cambiarLap(dx<0?1:-1);});}const imgRetractil=document.getElementById('img-dinamica-retractil');if(imgRetractil){let sxR=0;imgRetractil.addEventListener('touchstart',e=>sxR=e.touches[0].clientX);imgRetractil.addEventListener('touchend',e=>{let dxR=e.changedTouches[0].clientX-sxR;if(Math.abs(dxR)>40)cambiarRetractil(dxR<0?1:-1);});}const imgCorrector=document.getElementById('img-dinamica-corrector');if(imgCorrector){let sxC=0;imgCorrector.addEventListener('touchstart',e=>sxC=e.touches[0].clientX);imgCorrector.addEventListener('touchend',e=>{let dxC=e.changedTouches[0].clientX-sxC;if(Math.abs(dxC)>40)cambiarCorrector(dxC<0?1:-1);});}});
+</script></body>
+</html>
